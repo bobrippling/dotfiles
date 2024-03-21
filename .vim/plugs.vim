@@ -47,6 +47,7 @@ Plug 'preservim/vim-textobj-sentence', { 'commit': 'c5dd562aff2c389dfc8cd55e6499
 
 Plug 'vim-scripts/ReplaceWithRegister', { 'commit': '832efc23111d19591d495dc72286de2fb0b09345' } " script 2703
 Plug 'arthurxavierx/vim-caser', { 'commit': '6bc9f41d170711c58e0157d882a5fe8c30f34bf6' }
+Plug 'tpope/vim-speeddating', { 'commit': 'c17eb01ebf5aaf766c53bab1f6592710e5ffb796' }
 
 " Windows, tabs etc
 Plug 'kana/vim-submode', { 'commit': 'd29de4f55c40a7a03af1d8134453a703d6affbd2' }
