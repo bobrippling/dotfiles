@@ -28,6 +28,9 @@ Plug 'bobrippling/vim-jump', { 'branch': 'master' }
 if has("nvim")
 	" builtin - see plugin/builtin.vim
 else
+	function g:Undotree_CustomMap()
+		nunmap <buffer> M
+	endfunction
 	Plug 'mbbill/undotree', extend({ 'commit': '6fa6b57cda8459e1e4b2ca34df702f55242f4e4d' }, g:cartographer_enabled ? {} : { 'on': [ 'UndotreeToggle', 'UndotreeShow', 'UndotreeFocus' ] }) " pure-vimscript undo
 endif
 Plug 'bobrippling/nvim-osc52-tmux', { 'branch': 'main' }
