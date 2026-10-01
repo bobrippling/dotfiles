@@ -24,7 +24,11 @@ Plug 'bobrippling/vim-obsession', { 'remote': 'github-me', 'branch': 'master' } 
 "Plug 'bobrippling/SkyBison' " https://github.com/paradigm/SkyBison
 Plug 'bobrippling/vim-vmath', { 'branch': 'master' } " https://github.com/nixon/vim-vmath
 Plug 'bobrippling/vim-jump', { 'branch': 'master' }
-Plug 'mbbill/undotree', { 'commit': '6fa6b57cda8459e1e4b2ca34df702f55242f4e4d' } " pure-vimscript undo
+if has("nvim")
+	" builtin - see plugin/builtin.vim
+else
+	Plug 'mbbill/undotree', { 'commit': '6fa6b57cda8459e1e4b2ca34df702f55242f4e4d' } " pure-vimscript undo
+endif
 Plug 'bobrippling/nvim-osc52-tmux', { 'branch': 'main' }
 
 " Motions, etc
