@@ -17,14 +17,15 @@ function setup()
 
 		-- Enable completion triggered by <c-x><c-o>
 		buf_set_option('omnifunc', 'v:lua.vim.lsp.omnifunc')
-		-- unfortunate, but tagfunc isn't async, so:
-		buf_set_keymap('n', '<c-]>', '<cmd>lua vim.lsp.buf.definition()<CR>', opts)
-		buf_set_keymap('n', '<c-w><c-]>', '<cmd>split | lua vim.lsp.buf.definition()<CR>', opts)
+		-- unfortunate, but tagfunc isn't async, so map it instead:
+		-- also, use loclist to avoid clobbering quickfix
+		buf_set_keymap('n', '<c-]>', '<cmd>lua vim.lsp.buf.definition({ loclist = true })<CR>', opts)
+		buf_set_keymap('n', '<c-w><c-]>', '<cmd>split | lua vim.lsp.buf.definition({ loclist = true })<CR>', opts)
 
 		-- Jumping/usual vim mappings
-		buf_set_keymap('n', 'gD', '<cmd>lua vim.lsp.buf.declaration()<CR>', opts)
-		buf_set_keymap('n', 'gd', '<cmd>lua vim.lsp.buf.definition()<CR>', opts)
-		buf_set_keymap('n', 'gi', '<cmd>lua vim.lsp.buf.implementation()<CR>', opts)
+		buf_set_keymap('n', 'gD', '<cmd>lua vim.lsp.buf.declaration({ loclist = true })<CR>', opts)
+		buf_set_keymap('n', 'gd', '<cmd>lua vim.lsp.buf.definition({ loclist = true })<CR>', opts)
+		buf_set_keymap('n', 'gi', '<cmd>lua vim.lsp.buf.implementation({ loclist = true })<CR>', opts)
 
 		buf_set_keymap('n', 'K', '<cmd>lua vim.lsp.buf.hover()<CR>', opts)
 		buf_set_keymap('n', '<C-k>', '<cmd>lua vim.lsp.buf.signature_help()<CR>', opts)
@@ -35,11 +36,11 @@ function setup()
 		--buf_set_keymap('n', '<space>wl', '<cmd>lua print(vim.inspect(vim.lsp.buf.list_workspace_folders()))<CR>', opts)
 
 		-- <space> prefixed ones, etc
-		buf_set_keymap('n', '<space>t', '<cmd>lua vim.lsp.buf.type_definition()<CR>', opts)
+		buf_set_keymap('n', '<space>t', '<cmd>lua vim.lsp.buf.type_definition({ loclist = true })<CR>', opts)
 		buf_set_keymap('n', '<space>c', '<cmd>lua vim.lsp.buf.rename()<CR>', opts)
 		buf_set_keymap('n', '<space>a', '<cmd>lua vim.lsp.buf.code_action()<CR>', opts)
 
-		buf_set_keymap('n', '<space>r', '<cmd>lua vim.lsp.buf.references()<CR>', opts)
+		buf_set_keymap('n', '<space>r', '<cmd>lua vim.lsp.buf.references({ loclist = true })<CR>', opts)
 
 		--buf_set_keymap('n', '<space>f', '<cmd>lua vim.lsp.buf.format({ async = false })<CR>', opts)
 		buf_set_keymap('n', '<space>gq', '<cmd>lua vim.lsp.buf.format({ async = false })<CR>', opts)
