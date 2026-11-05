@@ -206,6 +206,46 @@ bindkey -M vicmd ys add-surround
 bindkey -M visual S add-surround
 
 # -------------------------------------------------------------------------------------
+# arg jumping
+
+_arg_bounds() {
+  local -a words=( ${(z)BUFFER} )
+  local w rest before
+  local -i pos=0
+  starts=()
+  for w in $words; do
+    [[ -z $w ]] && continue
+    rest=${BUFFER:$pos}
+    before=${rest%%"$w"*}
+    starts+=$(( pos + ${#before} ))
+    pos=$(( pos + ${#before} + ${#w} ))
+  done
+}
+
+next-arg() {
+  local -a starts; _arg_bounds
+  local -i s
+  for s in $starts; do
+    if (( s > CURSOR )); then CURSOR=$s; return; fi
+  done
+  CURSOR=$#BUFFER
+}
+
+prev-arg() {
+  local -a starts; _arg_bounds
+  local -i s target=0
+  for s in $starts; do
+    (( s < CURSOR )) && target=$s
+  done
+  CURSOR=$target
+}
+
+zle -N next-arg
+zle -N prev-arg
+bindkey -M vicmd L next-arg
+bindkey -M vicmd H prev-arg
+
+# -------------------------------------------------------------------------------------
 # Completion with status
 
 zle -C complete_with_status complete-word complete-with-status
