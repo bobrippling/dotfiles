@@ -262,20 +262,55 @@ function! s:scoped_tag_search(ident) abort
 	return s:tag_in_this_file_on_line(a:ident, found)
 endfunction
 
-function! s:this_file_search(tag, ident) abort
+function! s:tag_to_re(tag, is_regex) abort
+	if !a:is_regex
+		return '\<' . a:tag . '\>'
+	endif
+
+	" convert /tag:
+	" ^tagname -> <tagname\k*>
+	" tagname$ -> <\k*tagname>
+	" tagname  -> <\k*tagname\k*>
+
+	let inner = a:tag
+	let lead = '\k*'
+	let trail = '\k*'
+	if inner[0] ==# '^'
+		let inner = inner[1:]
+		let lead = ""
+	endif
+	if inner =~# '\v(^|[^\\])\$$'
+		let inner = inner[:-2]
+		let trail = ""
+	endif
+
+	return '\<\zs' . lead . '\%(' . inner . '\)' . trail . '\>\ze'
+endfunction
+
+function! s:matched_ident(lnum, pattern, tag, is_regex) abort
+	if !a:is_regex
+		return a:tag
+	endif
+	let name = matchstr(getline(a:lnum), a:pattern)
+	return empty(name) ? a:tag : name
+endfunction
+
+function! s:this_file_search(tag, ident, is_regex) abort
 	let view = winsaveview()
 
 	" look for tag, ignore ident (for now)
 	keepjumps normal! gg0
 	" c: cursor pos accept, n: no move cursor, W: no wrap
-	let found = search("\\C\\v^\\S[^'\"]\\{-}<" . a:tag . ">", "cnW")
+	let re = "\\C^\\S[^'\"]\\{-}" . s:tag_to_re(a:tag, a:is_regex)
+	let found = search(re, "cnW")
 	if found == 0
 		call s:debug("couldn't find global decl for " . a:tag)
 		call winrestview(view)
 		return []
 	endif
 
-	return s:tag_in_this_file_on_line(a:tag, found)
+	let name = s:matched_ident(found, re, a:tag, a:is_regex)
+	return s:tag_in_this_file_on_line(name, found)
 endfunction
 
 function! s:tag_from_stringpath(found_line, ident)
@@ -299,42 +334,48 @@ function! s:tag_from_stringpath(found_line, ident)
 	\ }]
 endfunction
 
-function! s:import_require_search(tag) abort
+function! s:import_require_search(tag, is_regex) abort
 	let view = winsaveview()
 
 	" find the line that contains the string path import
-	" returns [lineno, s:{is_require|is_import|unknown}]
+	" returns [lineno, s:{is_require|is_import|unknown}, identifier]
+	" identifier == tag, unless `a:is_regex`
 	"
 	" we could return [..., tag] for tags that are renamed, i.e. '{ x as y }'
 	let tag = a:tag
+	let tag_re = s:tag_to_re(tag, a:is_regex)
 
 	call s:debug("looking for import + " . tag)
-	let import_search = "\\C^import[^'\"]\\{-}<" . tag . "\\>"
+	let import_search = "\\C^import[^'\"]\\{-}" . tag_re
 				\ . "\\|"
-				\ . "^export[^'\"]\\{-}\\<" . tag . "\\>.*\\<from\\>"
+				\ . "^export[^'\"]\\{-}" . tag_re . ".*\\<from\\>"
 
 	" w: wrap around, c: accept match at cursor
 	let found_line = search(import_search, "wc")
 	if found_line > 0
-		return [found_line, s:is_import]
+		let ident = s:matched_ident(found_line, import_search, tag, a:is_regex)
+		return [found_line, s:is_import, ident]
 	endif
 
 	call s:debug("looking for require + " . tag)
-	let require_search = "\\v\\C^(const|let|var)>[^'\"]{-}<" . tag . ">.*\\=.*<require>"
+	let require_search = "\\v\\C^(const|let|var)>[^'\"]{-}\\m" . tag_re . "\\v.*\\=.*<require>"
 	let found_line = search(require_search, "wc")
 	if found_line > 0
-		return [found_line, s:is_require]
+		let ident = s:matched_ident(found_line, require_search, tag, a:is_regex)
+		return [found_line, s:is_require, ident]
 	endif
 
 	" look for import { \n <...> \n } from '<path>'
 	" (don't anchor to EOL, we want to allow comments, etc)
-	let tag_search = "\\v\\C^(\\s*type )?\\s*([a-zA-Z0-9_$]+\\s+as\\s+)?<" . tag . ">\\s*,?"
+	let tag_search = "\\v\\C^(\\s*type )?\\s*([a-zA-Z0-9_$]+\\s+as\\s+)?\\m" . tag_re . "\\v\\s*,?"
 	call cursor(1, 1)
 	let found_line = search(tag_search, "Wc")
 
 	call s:debug("looking for " . tag . " inside {...} (with " . tag_search . ") - line = " . found_line)
 
 	if found_line > 0
+		let ident = s:matched_ident(found_line, tag_search, tag, a:is_regex)
+
 		call s:debug("found on line " . found_line . ", searching for end of imports...")
 		let skip_search = "\\v\\C^(\\s*type )?\\s*([a-zA-Z0-9_$]+\\s+as\\s+)?<[a-zA-Z0-9]+>\\s*,?"
 		while 1
@@ -351,12 +392,12 @@ function! s:import_require_search(tag) abort
 
 		" v:true - could be either require or import
 		" pretend it's require and just look for a string
-		return [found_line, s:unknown]
+		return [found_line, s:unknown, ident]
 	endif
 
 	" not found, restore view
 	call winrestview(view)
-	return [0, s:unknown]
+	return [0, s:unknown, '']
 endfunction
 
 function! s:from_line_after_import_line(import_line, import_kind) abort
@@ -397,9 +438,9 @@ function! s:from_line_after_import_line(import_line, import_kind) abort
 endfunction
 
 function! JsTag(pattern, flags, info) abort
-	" TODO: handle "r" in flags, i.e. `pattern` is a regex (`:tag /abc`)
 	let based_on_normalmode_cursor = stridx(a:flags, "c") >= 0
 	let for_completion =	stridx(a:flags, "i") >= 0
+	let is_regex = stridx(a:flags, "r") >= 0 && !based_on_normalmode_cursor
 
 	if for_completion
 		return JsFileTags(based_on_normalmode_cursor ? a:pattern : "")
@@ -407,6 +448,8 @@ function! JsTag(pattern, flags, info) abort
 
 	if based_on_normalmode_cursor
 		let [tag, ident] = s:extended_tag_from_cursor()
+	elseif is_regex
+		let [tag, ident] = [a:pattern, a:pattern]
 	else
 		" :tag, etc
 		let [tag, ident] = s:maybe_split_tag_string(a:pattern)
@@ -414,21 +457,22 @@ function! JsTag(pattern, flags, info) abort
 
 	" check here, so we support `:tag this.func`, as well as normal-mode maps
 	if tag !=# ident && tag ==# "this"
+		call assert_false(is_regex)
 		return s:scoped_tag_search(ident)
 	endif
 
-	let [found_line, import_kind] = s:import_require_search(tag)
+	let [found_line, import_kind, found_ident] = s:import_require_search(tag, is_regex)
 	if found_line > 0
 		let from_line = s:from_line_after_import_line(found_line, import_kind)
 
 		if from_line > 0
-			return s:tag_from_stringpath(from_line, ident)
+			return s:tag_from_stringpath(from_line, is_regex ? found_ident : ident)
 		endif
 		call s:debug("'" . import_kind . "' line not found after tag")
 	endif
 
 	call s:debug("import/require line not found")
-	return s:this_file_search(tag, ident)
+	return s:this_file_search(tag, ident, is_regex)
 endfunction
 
 function! JsFileTags(pattern) abort
