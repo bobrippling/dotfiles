@@ -268,7 +268,7 @@ function! s:this_file_search(tag, ident) abort
 	" look for tag, ignore ident (for now)
 	keepjumps normal! gg0
 	" c: cursor pos accept, n: no move cursor, W: no wrap
-	let found = search("\\C\\v^\\S[^'\"]*<" . a:tag . ">", "cnW")
+	let found = search("\\C\\v^\\S[^'\"]\\{-}<" . a:tag . ">", "cnW")
 	if found == 0
 		call s:debug("couldn't find global decl for " . a:tag)
 		call winrestview(view)
@@ -309,9 +309,9 @@ function! s:import_require_search(tag) abort
 	let tag = a:tag
 
 	call s:debug("looking for import + " . tag)
-	let import_search = "\\C^import[^'\"]*\\<" . tag . "\\>"
+	let import_search = "\\C^import[^'\"]\\{-}<" . tag . "\\>"
 				\ . "\\|"
-				\ . "^export[^'\"]*\\<" . tag . "\\>.*\\<from\\>"
+				\ . "^export[^'\"]\\{-}\\<" . tag . "\\>.*\\<from\\>"
 
 	" w: wrap around, c: accept match at cursor
 	let found_line = search(import_search, "wc")
@@ -320,7 +320,7 @@ function! s:import_require_search(tag) abort
 	endif
 
 	call s:debug("looking for require + " . tag)
-	let require_search = "\\v\\C^(const|let|var)>[^'\"]*<" . tag . ">.*\\=.*<require>"
+	let require_search = "\\v\\C^(const|let|var)>[^'\"]{-}<" . tag . ">.*\\=.*<require>"
 	let found_line = search(require_search, "wc")
 	if found_line > 0
 		return [found_line, s:is_require]
