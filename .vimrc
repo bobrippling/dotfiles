@@ -33,7 +33,8 @@ endif
 set cpoptions+=i
 set fileencodings+=utf-16le
 set sessionoptions-=options " no localoptions - mapping will be reapplied by plugins
-set wildignore=*.o,*.d
+set wildignore=*.o,*.d,*/node_modules/*,*.pyc,_*/
+set path+=**4
 set nomodeline
 set directory=.
 " must remove old ones, vim takes the first flag it finds:
