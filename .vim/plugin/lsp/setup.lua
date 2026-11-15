@@ -50,15 +50,18 @@ function setup()
 	-- rustup component add rust-analyzer
 	-- npm i -g [--prefix ~/src/npm/] pyright ts_ls
 	-- uv tool install ty@latest
-	local ok, cmp_nvim_lsp = pcall(require, 'cmp_nvim_lsp')
-	if ok then
-		local capabilities = cmp_nvim_lsp.default_capabilities()
-		capabilities.textDocument.completion.completionItem.snippetSupport = false
+	if vim.g.cmp_enabled then
+		local capabilities
+		local ok, cmp_nvim_lsp = pcall(require, 'cmp_nvim_lsp')
+		if ok then
+			capabilities = cmp_nvim_lsp.default_capabilities()
+			capabilities.textDocument.completion.completionItem.snippetSupport = false
 
-		vim.lsp.config("*", {
-			-- this lets LSP give us back a few more things, like some snippets
-			capabilities = capabilities,
-		})
+			vim.lsp.config("*", {
+				-- this lets LSP give us back a few more things, like some snippets
+				capabilities = capabilities,
+			})
+		end
 	end
 
 	vim.api.nvim_create_augroup("LspVimrc", {clear = true})

@@ -1,10 +1,11 @@
-let g:cartographer_enabled = 1
+let g:cartographer_enabled = $CARTOGRAPHER !=# '0'
+let g:cmp_enabled = get(g:, 'cmp_enabled', get(g:, 'machine_fast', 0))
+
 call plug#begin(split(&runtimepath, ",")[0] . "/bundle")
 
 " Interface
 "Plug 'junegunn/gv.vim', { 'on': 'GV' }
 Plug 'junegunn/goyo.vim', g:cartographer_enabled ? {} : { 'on': 'Goyo', 'commit': 'fa0263d456dd43f5926484d1c4c7022dfcb21ba9' }
-Plug 'preservim/vim-wordy', g:cartographer_enabled ? {} :  { 'on': [ 'NoWordy', 'NextWordy', 'PrevWordy', 'Wordy' ], 'commit': '590927f57277666e032702b26e4e0c82717cc3cb' }
 "Plug 'junegunn/vim-peekaboo'
 
 " VCS
@@ -27,7 +28,7 @@ Plug 'bobrippling/vim-jump', { 'branch': 'master' }
 if has("nvim")
 	" builtin - see plugin/builtin.vim
 else
-	Plug 'mbbill/undotree', { 'commit': '6fa6b57cda8459e1e4b2ca34df702f55242f4e4d' } " pure-vimscript undo
+	Plug 'mbbill/undotree', extend({ 'commit': '6fa6b57cda8459e1e4b2ca34df702f55242f4e4d' }, g:cartographer_enabled ? {} : { 'on': [ 'UndotreeToggle', 'UndotreeShow', 'UndotreeFocus' ] }) " pure-vimscript undo
 endif
 Plug 'bobrippling/nvim-osc52-tmux', { 'branch': 'main' }
 
@@ -45,9 +46,9 @@ Plug 'kana/vim-textobj-line', { 'commit': '1a6780d29adcf7e464e8ddbcd0be0a9df1a37
 "Plug 'tyru/vim-textobj-underscore', { 'branch': 'support-3-cases' } " a_, i_
 Plug 'bobrippling/vim-textobj-indent', { 'branch': 'master' } " ai, aI
 "Plug 'kana/vim-textobj-lastpat' " i/, a?
-Plug 'kana/vim-textobj-fold', { 'commit': '78bfa22163133b0ca6cda63b5b5015ed4409b2ee' }
-Plug 'bobrippling/vim-textobj-lastchange', { 'branch': 'master' }
-Plug 'preservim/vim-textobj-sentence', { 'commit': 'c5dd562aff2c389dfc8cd55e6499854d352a80b8' }
+"Plug 'kana/vim-textobj-fold', { 'commit': '78bfa22163133b0ca6cda63b5b5015ed4409b2ee' }
+"Plug 'bobrippling/vim-textobj-lastchange', { 'branch': 'master' }
+"Plug 'preservim/vim-textobj-sentence', { 'commit': 'c5dd562aff2c389dfc8cd55e6499854d352a80b8' }
 
 Plug 'vim-scripts/ReplaceWithRegister', { 'commit': '832efc23111d19591d495dc72286de2fb0b09345' } " script 2703
 Plug 'arthurxavierx/vim-caser', { 'commit': '6bc9f41d170711c58e0157d882a5fe8c30f34bf6' }
@@ -83,9 +84,11 @@ if has('nvim')
 
 	" completion - use lsp's omnifunc (lsp/setup.vim)
 	" see plugin/bundle--nvim-cmp.vim
-	Plug 'hrsh7th/nvim-cmp', { 'commit': 'b5311ab3ed9c846b585c0c15b7559be131ec4be9' }
-	Plug 'hrsh7th/cmp-nvim-lsp', { 'commit': 'a8912b88ce488f411177fc8aed358b04dc246d7b' } " show completions from lsp (+capabilities, lsp/setup.vim)
-	Plug 'bobrippling/cmp-buffer', { 'branch': 'feat/show-source' } " complete words from bufnr, fork of hrsh7th/cmp-buffer
+	if g:cmp_enabled
+		Plug 'hrsh7th/nvim-cmp', { 'commit': 'b5311ab3ed9c846b585c0c15b7559be131ec4be9' }
+		Plug 'hrsh7th/cmp-nvim-lsp', { 'commit': 'a8912b88ce488f411177fc8aed358b04dc246d7b' } " show completions from lsp (+capabilities, lsp/setup.vim)
+		Plug 'bobrippling/cmp-buffer', { 'branch': 'feat/show-source' } " complete words from bufnr, fork of hrsh7th/cmp-buffer
+	endif
 	"Plug 'hrsh7th/cmp-omni' " don't need - can invoke omni ourselves
 	"Plug 'hrsh7th/cmp-cmdline' " doesn't play with wildcards
 	"Plug 'hrsh7th/cmp-path' " C-X, C-F

@@ -1,5 +1,13 @@
 set nocompatible
 
+if has('nvim') && luaeval('vim.loader and vim.loader.enable ~= nil')
+	if luaeval('vim.loader.enabled')
+		echoerr 'vim.loader is already enabled'
+	else
+		lua vim.loader.enable()
+	endif
+endif
+
 " movement
 set matchpairs+=<:>
 set virtualedit=all
@@ -217,12 +225,6 @@ inoremap <C-G>k <Esc>kA
 
 tnoremap `<C-N> <C-\><C-N>
 
-syntax on
-filetype on
-filetype indent plugin on
-
-" execute pathogen#infect()
-
 let g:machine_fast = 1
 
 let g:man_hardwrap = 1
@@ -234,7 +236,16 @@ let g:rustfmt_autosave = 0
 
 let g:netrw_use_errorwindow = 0
 
+" execute pathogen#infect()
 execute "source" split(&runtimepath, ",")[0] . "/plugs.vim"
+
+" plug#end() normally does this:
+if !exists("g:syntax_on")
+	syntax on
+endif
+if !exists("g:did_indent_on") || !exists("g:did_load_ftplugin")
+	filetype indent plugin on
+endif
 
 set background=light
 try

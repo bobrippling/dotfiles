@@ -1,4 +1,5 @@
-if !has("nvim")
+" nvim-cmp is disabled unless g:cmp_enabled is set (see plugs.vim)
+if !has("nvim") || !get(g:, 'cmp_enabled', 0)
 	finish
 endif
 
