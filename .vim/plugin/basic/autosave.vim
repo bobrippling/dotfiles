@@ -1,4 +1,5 @@
 let g:autosave_enabled = get(g:, "autosave_enabled", 0)
+let g:autosave_write_new = get(g:, "autosave_write_new", 0)
 let s:timer = -1
 let s:active = 0
 
@@ -7,7 +8,9 @@ function! s:save(ent) abort
 	if !get(w:, 'autosave', 1) || !get(t:, 'autosave', 1)
 		return "disabled"
 	endif
-	if empty(glob(expand(a:ent.name)))
+
+	let write_new = get(g:, 'autosave_write_new', 0)
+	if !write_new && empty(glob(expand(a:ent.name)))
 		" do this check here so we get a prompt about skipped files
 		return "enoent"
 	endif
