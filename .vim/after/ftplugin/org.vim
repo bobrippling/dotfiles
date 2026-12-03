@@ -24,9 +24,15 @@ function! OrgFoldText() abort
 endfunction
 
 function! OrgSearchNote() abort
-	let at = getcmdpos() - 1
+	let t = getcmdtype()
+	let sol = '^\*.*'
 
-	return "\<Home>^\\*.*" . repeat("\<Right>", at)
+	if t ==# '/'
+		let at = getcmdpos() - 1
+		return "\<Home>" . sol . repeat("\<Right>", at)
+	elseif t ==# ':'
+		return sol
+	endif
 endfunction
 
 function! OrgFixHl()
