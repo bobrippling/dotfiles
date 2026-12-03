@@ -19,6 +19,7 @@ alias make='make --no-print-directory'
 
 # sysadmin
 alias ip='ip -c=auto'
+alias ncdu='ncdu --color=dark' # dark works ok on a light tty
 
 # aliases affecting shell state
 mkcd(){
