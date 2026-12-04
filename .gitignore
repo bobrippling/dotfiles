@@ -1,5 +1,4 @@
-.vim/bundle/*/
-.vim/undo-nvim/
+# see also .vim/.gitignore
 
 .ssh/known_hosts
 .ssh/id_*

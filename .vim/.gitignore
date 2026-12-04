@@ -1,2 +1,6 @@
 undo/
+undo-nvim/
+
+bundle/*/
+
 .netrwhist
