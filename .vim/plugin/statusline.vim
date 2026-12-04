@@ -210,6 +210,10 @@ augroup StatusLine
 
 	" we may need to redraw on new window creation, since the window numbers may change
 	" same for mode change
+	"
+	" "modify" &ro because :redrawstatus[!] isn't lazy/queued and we don't want
+	" redraws (of status and then some) on every listed event
+	" see also https://github.com/tpope/vim-fugitive/commit/174fd6a39b7e162ca707c87582d1b7979fba95f4/
 	autocmd WinNew,ModeChanged * let &l:ro = &l:ro
 
 	autocmd ColorScheme * call s:highlight()
