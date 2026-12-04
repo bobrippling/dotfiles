@@ -10,6 +10,6 @@ if !empty(mapcheck(']d', 'n'))
 	augroup END
 endif
 
-if has('lua')
+if has('lua') || has('nvim')
 	lua vim.diagnostic.config({ severity_sort = true })
 endif
