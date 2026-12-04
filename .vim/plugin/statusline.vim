@@ -210,7 +210,7 @@ augroup StatusLine
 
 	" we may need to redraw on new window creation, since the window numbers may change
 	" same for mode change
-	autocmd WinNew,ModeChanged * redrawstatus!
+	autocmd WinNew,ModeChanged * let &l:ro = &l:ro
 
 	autocmd ColorScheme * call s:highlight()
 augroup END
