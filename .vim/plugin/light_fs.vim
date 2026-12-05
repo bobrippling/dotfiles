@@ -4,7 +4,7 @@ function! s:lighten_fs()
 	endif
 endfunction
 
-augroup NoWrite
+augroup LightFS
 	autocmd!
 	autocmd BufNewFile,BufFilePost * call s:lighten_fs()
 augroup END

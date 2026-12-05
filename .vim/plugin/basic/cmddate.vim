@@ -1,7 +1,4 @@
-let s:ignore_next = 0
-
 function! s:get_date()
-	let s:ignore_next = 1
 	return strftime("%Y-%m-%d")
 endfunction
 
@@ -87,30 +84,3 @@ nmap <silent> <expr> gzc ':<C-U>keeppatterns s/^\v\*+\zs( (TODO\|STARTED\|NEXT)>
 nnoremap <expr> gzC <SID>orgzly_insclosed()
 nnoremap gzi <Cmd>call <SID>orgzly_init(0)<CR>
 nnoremap gzI <Cmd>call <SID>orgzly_init(1)<CR>
-
-if 0
-	function! s:check_date_typed()
-		let now_re = strftime("\\v%Y.?%m.?%d")
-		let cmd = getcmdline()
-
-		let [matched, start, end] = matchstrpos(cmd, now_re)
-		if start ==# -1
-			return
-		endif
-
-		if s:ignore_next
-			let s:ignore_next = 0
-			return
-		endif
-
-		let where = getcmdpos() - 1
-		if end ==# where
-			throw "You can use <C-R><C-D> for the date"
-		endif
-	endfunction
-
-	augroup CmdDate
-		autocmd!
-		autocmd CmdlineChanged * call s:check_date_typed()
-	augroup END
-endif

@@ -59,24 +59,6 @@ function! s:recentbuffers()
 	return sort(s:buffers(), 's:latest_modified_first')
 endfunction
 
-function! Lst()
-	for i in s:recentbuffers()
-		let when = s:when(i)
-
-		if when == 0
-			let when = "<unknown time>"
-		else
-			let when = strftime("%Y-%m-%d %H:%M", when)
-		endif
-		echon "[" . i . "]\t"
-		if bufloaded(i)
-			echohl Pmenu
-		endif
-		echon when . "\t" . bufname(i) . "\n"
-		echohl NONE
-	endfor
-endfunction
-
 function! TrimOldBuffers(count, bang)
 	" bang = true: keep `count` many buffers
 	" bang = false: remove `count` many buffers
@@ -171,6 +153,5 @@ function! TrimUnlinkedBuffers(bang, args)
 	endif
 endfunction
 
-command! -bar Ls call Lst()
 command! -bar -bang -count=10 TrimOldBuffers call TrimOldBuffers(<count>, <bang>0)
 command! -bar -bang -nargs=? TrimUnlinkedBuffers call TrimUnlinkedBuffers(<bang>0, <q-args>)
