@@ -20,6 +20,11 @@ function! s:bggrep_cmd(mode)
 
 	let dir = shellescape(fileprops#dirname(v:count))
 
+	if has('win32')
+		" hack around unexpected cmdline arg parsing (when unix is expected)
+		let search = shellescape(search)
+	endif
+
 	" can't use ^R^W - this does a partial complete, so if we have "\b" and the
 	" word starts with "b", it'll fill in the rest, e.g. "\buffer\b"
 	"                                                       ^~~~~
