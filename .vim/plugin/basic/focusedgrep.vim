@@ -15,11 +15,12 @@ function! s:bggrep_cmd(mode)
 
 	let type = qf#loc_list_open() ? "l" : ""
 
+	let dir = fileprops#dirname(v:count)
+
 	" can't use ^R^W - this does a partial complete, so if we have "\b" and the
 	" word starts with "b", it'll fill in the rest, e.g. "\buffer\b"
 	"                                                       ^~~~~
-	return ":\<C-U>Bg" . type . "grep " . search . " "
-				\ . fileprops#dirname(v:count) . "\<CR>"
+	return ":\<C-U>Bg" . type . "grep " . search . " " . dir . "\<CR>"
 endfunction
 
 function! s:bggrep_populate()
