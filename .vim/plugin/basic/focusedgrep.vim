@@ -10,12 +10,15 @@ function! s:bggrep_cmd(mode)
 		let search = substitute(@/, '\\<\|\\>', '\\b', 'g')
 	endif
 
+	" we shellescape as this is a mapping,
+	" not where the user is typing a shell command:
 	let search = shellescape(search)
-	let search = escape(search, "%#")
+	" and avoid the usual vim :... bits:
+	let search = escape(search, "%# ")
 
 	let type = qf#loc_list_open() ? "l" : ""
 
-	let dir = fileprops#dirname(v:count)
+	let dir = shellescape(fileprops#dirname(v:count))
 
 	" can't use ^R^W - this does a partial complete, so if we have "\b" and the
 	" word starts with "b", it'll fill in the rest, e.g. "\buffer\b"
