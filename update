@@ -38,7 +38,7 @@ esac
 clrtoeol='\x1b[2K'
 
 find . -type f \
-    | sed '/\.git\//d; /.vim\/undo\//d' \
+    | grep -Ev '\.git/|\.vim/undo|\.vim/bundle/|\.sw.' \
     | while read f
     do
         template=$(echo "$f" | sed 's;tiny/;;')
