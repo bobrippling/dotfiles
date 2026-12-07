@@ -5,19 +5,27 @@
 set -e
 
 usage(){
-    echo >&2 "Usage: $0 install|collect|diff|defaults" >&2
+    echo >&2 "Usage: $0 install|collect|diff|defaults|trim [--act] <dirs...>" >&2
     exit 2
 }
 
-if test $# -ne 1
-then usage
-fi
+remove_ignored(){
+    grep -Ev '\.git/|\.vim/undo|\.vim/bundle/|\.sw.'
+}
 
 case "$1" in
     install|collect|diff)
+        if test $# -ne 1
+        then usage
+        fi
+
         direction="$1"
         ;;
     defaults)
+        if test $# -ne 1
+        then usage
+        fi
+
         cd
         for f in .aliases .bash_logout .bashrc .environ_interactive .environ_script .gitconfig .inputrc .logout .ssh .terminfo .tmux.conf .vim .vimrc .zlogout .zshenv .zshrc
         do ln -s ".config/dotfiles/$f" || :
@@ -30,6 +38,45 @@ case "$1" in
 
         exit
         ;;
+    trim)
+        shift
+        if test "$1" = --act
+        then
+            echo=
+            shift
+        else
+            echo=echo
+        fi
+
+        if test $# -eq 0
+        then usage
+        fi
+
+        for dir
+        do
+            dotf_path=${dir#$HOME/}
+            if test "$dotf_path" = "$dir"
+            then
+                echo >&2 "$0: dir \"$dir\" isn't relative to \$HOME"
+                continue
+            fi
+
+            echo >&2 "comparing $dir with $dotf_path"
+
+            find "$dir" -type f \
+                | remove_ignored \
+                | while read f
+                do
+                    dotf_file="$dotf_path/${f#$dir}"
+
+                    if ! test -e "$dotf_file"
+                    then echo "$f"
+                    fi
+                done
+        done | xargs $echo rm -v
+
+        exit
+        ;;
     *)
         usage
         ;;
@@ -38,7 +85,7 @@ esac
 clrtoeol='\x1b[2K'
 
 find . -type f \
-    | grep -Ev '\.git/|\.vim/undo|\.vim/bundle/|\.sw.' \
+    | remove_ignored \
     | while read f
     do
         template=$(echo "$f" | sed 's;tiny/;;')
