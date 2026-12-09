@@ -27,3 +27,4 @@ if vim.fn.exists("+showcmdloc") then
 	vim.o.showcmdloc = "statusline"
 end
 vim.cmd.highlight { 'link ModeMsg StatusLine', bang = true }
+vim.o.shm = vim.o.shm:gsub("[tT]", "")
