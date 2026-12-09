@@ -26,3 +26,4 @@ vim.opt.cmdheight = 0
 if vim.fn.exists("+showcmdloc") then
 	vim.o.showcmdloc = "statusline"
 end
+vim.cmd.highlight { 'link ModeMsg StatusLine', bang = true }
