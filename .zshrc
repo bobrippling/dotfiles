@@ -224,20 +224,27 @@ _arg_bounds() {
 
 next-arg() {
   local -a starts; _arg_bounds
-  local -i s
-  for s in $starts; do
-    if (( s > CURSOR )); then CURSOR=$s; return; fi
+  local -i s n=${NUMERIC:-1}
+  while (( n-- > 0 )); do
+    local -i found=0
+    for s in $starts; do
+      if (( s > CURSOR )); then CURSOR=$s; found=1; break; fi
+    done
+    (( found )) || { CURSOR=$#BUFFER; return; }
   done
-  CURSOR=$#BUFFER
 }
 
 prev-arg() {
   local -a starts; _arg_bounds
-  local -i s target=0
-  for s in $starts; do
-    (( s < CURSOR )) && target=$s
+  local -i s target n=${NUMERIC:-1}
+  while (( n-- > 0 )); do
+    target=0
+    for s in $starts; do
+      (( s < CURSOR )) && target=$s
+    done
+    CURSOR=$target
+    (( CURSOR == 0 )) && return
   done
-  CURSOR=$target
 }
 
 zle -N next-arg
