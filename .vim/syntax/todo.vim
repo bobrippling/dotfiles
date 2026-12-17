@@ -10,7 +10,7 @@ syn match TodoBacklog /\[ \].*/
 syn match TodoInProgress /\[\.\].*/
 syn match TodoBlocked /\[-\].*/
 syn match TodoDone /\[[x+]\].*/
-syn match TodoImportant /.*!!.*/
+syn match TodoImportant /\S.*!!.*/
 
 hi TodoBacklog ctermfg=green guifg=#00aa00
 hi TodoInProgress ctermfg=yellow guifg=#b58900
