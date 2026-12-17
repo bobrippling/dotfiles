@@ -5,16 +5,41 @@
 set -e
 
 usage(){
-    echo >&2 "Usage: $0 install|collect|diff|defaults|trim [--act] <dirs...>" >&2
+    echo "Usage: $0 install [--stdin]"
+    echo "       $0 collect"
+    echo "       $0 diff"
+    echo "       $0 defaults"
+    echo "       $0 trim [--act] <dirs...>"
+    echo
+    echo "DRY=1 $0 ..."
     exit 2
-}
+} >&2
 
 remove_ignored(){
     grep -Ev '\.git/|\.vim/undo|\.vim/bundle/|\.sw.'
 }
 
+get_files='find . -type f'
+
 case "$1" in
-    install|collect|diff)
+    install)
+        shift
+        case $# in
+            0)
+                ;;
+            1)
+                if test "$1" = --stdin
+                then get_files='cat'
+                else usage
+                fi
+                ;;
+            *)
+                usage
+                ;;
+        esac
+        ;;
+
+    collect|diff)
         if test $# -ne 1
         then usage
         fi
@@ -84,7 +109,12 @@ esac
 
 clrtoeol='\x1b[2K'
 
-find . -type f \
+if test -n "$DRY"
+then dry=:
+else dry=
+fi
+
+$get_files \
     | remove_ignored \
     | while read f
     do
@@ -118,11 +148,11 @@ find . -type f \
 
         case $direction in
             collect)
-                cp "$installed" "$f"
+                $dry cp "$installed" "$f"
                 printf "$clrtoeol"'collected %s\n' "$f" >&2
                 ;;
             install)
-                cp "$f" "$installed"
+                $dry cp "$f" "$installed"
                 printf "$clrtoeol"'installed %s\n' "$f" >&2
                 ;;
             diff)
