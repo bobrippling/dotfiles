@@ -1,4 +1,4 @@
-function! StatusLine()
+function! s:StatusLine()
 	let is_curwin = "g:actual_curwin == win_getid()"
 	let has_reeval = has("nvim") || (v:version >= 900 || has("patch2854")) " %{%...%}
 
@@ -183,7 +183,7 @@ function! s:add_nc_hl(hl, is_curwin_expr)
 	return "%{% '%#" . a:hl . "'" . nc_append . "'#' %}"
 endfunction
 
-set statusline=%!StatusLine()
+let &statusline = s:StatusLine()
 if exists('+rulerformat')
 	set rulerformat=%l/%L
 endif
