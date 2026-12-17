@@ -199,32 +199,7 @@ function! s:highlight()
 	highlight default link StatusLinePaddingNC StatusLineNC
 	highlight default link StatusLineRulerNC StatusLineNC
 
-	let hi_stl = join(split(execute('hi StatusLine'), ' \+')[2:], ' ')
-
-	let parts = split(hi_stl, ' ')
-	let parts_out = []
-	for part in parts
-		if part =~# '^\v(cterm|gui)\='
-			let what = substitute(part, '=.*', '', '')
-			let modes = split(substitute(part, '^[^=]*=', '', ''), ',')
-
-			for target in ['reverse', 'bold']
-				let i = index(modes, target)
-
-				if i >= 0
-					call remove(modes, i)
-				else
-					call add(modes, target)
-				endif
-			endfor
-
-			let part = what .. '=' .. (len(modes) ? join(modes, ',') : 'none')
-		endif
-
-		call add(parts_out, part)
-	endfor
-
-	exec 'hi! StatusLineMode' join(parts_out, ' ')
+	hi! link StatusLineMode PmenuKind
 
 	"highlight StatusLineFlags   cterm=underline ctermbg=7 ctermfg=green gui=bold,reverse guifg=#008f57 guibg=#e4e4e4
 	"highlight StatusLinePadding cterm=underline ctermbg=7 ctermfg=12    gui=bold,reverse guifg=#005f87 guibg=#e4e4e4
